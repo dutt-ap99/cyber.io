@@ -21,6 +21,7 @@ const RiskLevel = {
 const dbLogs: any[] = [];
 
 let cachedClient: GoogleGenAI | null = null;
+let cachedTransporter: nodemailer.Transporter | null = null;
 
 const getAiClient = () => {
     if (cachedClient) return cachedClient;
@@ -151,27 +152,28 @@ The output should just be the text of the email itself. Do not include any conve
 
     const generatedText = response.text || '';
 
-    // Create a nodemailer transport
-    let transporter;
-    if (process.env.SMTP_HOST) {
-      transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: parseInt(process.env.SMTP_PORT || '587'),
-        auth: {
-            user: process.env.SMTP_USER,
-            pass: process.env.SMTP_PASS
-        }
-      });
-    } else {
-      transporter = nodemailer.createTransport({
-        jsonTransport: true
-      });
+    // Create or use cached nodemailer transport
+    if (!cachedTransporter) {
+      if (process.env.SMTP_HOST) {
+        cachedTransporter = nodemailer.createTransport({
+          host: process.env.SMTP_HOST,
+          port: parseInt(process.env.SMTP_PORT || '587'),
+          auth: {
+              user: process.env.SMTP_USER,
+              pass: process.env.SMTP_PASS
+          }
+        });
+      } else {
+        cachedTransporter = nodemailer.createTransport({
+          jsonTransport: true
+        });
+      }
     }
 
     const placeholderEmail = `privacy@${brokerName.toLowerCase().replace(/\s+/g, '')}.com`;
 
     // Send the email
-    await transporter.sendMail({
+    await cachedTransporter.sendMail({
       from: 'noreply@ghostprotocol.local',
       replyTo: email,
       to: placeholderEmail,
