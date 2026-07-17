@@ -1,6 +1,6 @@
 import express from 'express';
 import cors from 'cors';
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import { getPlatformResolution } from '../services/resolutionService.js';
 import nodemailer from 'nodemailer';
 import { encryptField } from '../utils/encryption.js';
