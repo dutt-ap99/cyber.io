@@ -2,26 +2,35 @@ import { BreachedService, RiskLevel } from '../types';
 
 export const checkBreaches = async (email: string, usernames: string[] = []): Promise<BreachedService[]> => {
   const accountsToCheck = [email, ...usernames].filter(Boolean);
-  const allBreaches: BreachedService[] = [];
   const seenNames = new Set<string>();
 
-  for (const account of accountsToCheck) {
-    try {
-      const response = await fetch('/api/pwned', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ account }),
-      });
+  const results = await Promise.all(
+    accountsToCheck.map(async (account) => {
+      try {
+        const response = await fetch('/api/pwned', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ account }),
+        });
 
-      if (!response.ok) {
-        console.error(`Failed to fetch breaches for ${account}:`, response.statusText);
-        continue;
+        if (!response.ok) {
+          console.error(`Failed to fetch breaches for ${account}:`, response.statusText);
+          return [];
+        }
+
+        return await response.json();
+      } catch (error) {
+        console.error(`Error checking breaches for ${account}:`, error);
+        return [];
       }
+    })
+  );
 
-      const data = await response.json();
-
+  const allBreaches: BreachedService[] = [];
+  for (const data of results) {
+    if (Array.isArray(data)) {
       for (const breach of data) {
         if (!seenNames.has(breach.Name)) {
           seenNames.add(breach.Name);
@@ -35,8 +44,6 @@ export const checkBreaches = async (email: string, usernames: string[] = []): Pr
           });
         }
       }
-    } catch (error) {
-      console.error(`Error checking breaches for ${account}:`, error);
     }
   }
 
