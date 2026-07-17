@@ -192,7 +192,6 @@ The output should just be the text of the email itself. Do not include any conve
 
     // Push to a global array acting as our mock database
     dbLogs.push(logEntry);
-    console.log('Logged to mock database:', logEntry);
 
     res.json({ text: generatedText });
   } catch (error: any) {
