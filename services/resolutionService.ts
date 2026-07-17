@@ -84,7 +84,7 @@ export const getPlatformResolution = async (platformUrl: string): Promise<Resolu
     const $ = cheerio.load(html);
     // Remove scripts and styles
     $('script, style').remove();
-    const textContent = $('body').text().replace(/\s+/g, ' ').trim().slice(0, 10000);
+    const textContent = $('body').text().slice(0, 10000).replace(/\s+/g, ' ').trim();
 
     // 3. Ask Gemini to extract the deletion info
     const prompt = `
