@@ -51,15 +51,15 @@ export const checkBreaches = async (email: string, usernames: string[] = []): Pr
 };
 
 // Helper function to map data classes to a risk level
-function mapToRiskLevel(dataClasses: string[]): RiskLevel {
-  const criticalData = ['Passwords', 'Credit cards', 'Bank account numbers', 'Social security numbers', 'Passports'];
-  const highData = ['Email addresses', 'Physical addresses', 'Phone numbers', 'Dates of birth', 'Biometric data'];
+const criticalDataSet = new Set(['Passwords', 'Credit cards', 'Bank account numbers', 'Social security numbers', 'Passports']);
+const highDataSet = new Set(['Email addresses', 'Physical addresses', 'Phone numbers', 'Dates of birth', 'Biometric data']);
 
-  if (dataClasses.some(dc => criticalData.includes(dc))) {
+function mapToRiskLevel(dataClasses: string[]): RiskLevel {
+  if (dataClasses.some(dc => criticalDataSet.has(dc))) {
     return RiskLevel.CRITICAL;
   }
 
-  if (dataClasses.some(dc => highData.includes(dc))) {
+  if (dataClasses.some(dc => highDataSet.has(dc))) {
     return RiskLevel.HIGH;
   }
 
