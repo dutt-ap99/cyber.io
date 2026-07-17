@@ -84,3 +84,20 @@ export function sanitizeUrl(url: string | undefined): string {
   }
   return 'about:blank';
 }
+
+/**
+ * Sanitizes an HTML string by stripping all HTML tags.
+ * Uses DOMParser in browser environments and a regex fallback in Node.js/SSR.
+ */
+export function sanitizeHtml(html: string | undefined): string {
+  if (!html) return '';
+
+  if (typeof window !== 'undefined' && typeof window.DOMParser !== 'undefined') {
+    const parser = new window.DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    return doc.body.textContent || '';
+  }
+
+  // Fallback for Node.js/SSR environments
+  return html.replace(/<\/?[^>]+(>|$)/g, '');
+}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ShieldAlert, ShieldCheck, Database, Calendar } from 'lucide-react';
 import { BreachedService, RiskLevel } from '../types';
+import { sanitizeHtml } from '../utils/security';
 
 interface FootprintDashboardProps {
   breaches: BreachedService[];
@@ -71,7 +72,9 @@ const FootprintDashboard: React.FC<FootprintDashboardProps> = ({ breaches }) => 
               </span>
             </div>
 
-            <div className="text-sm opacity-80 line-clamp-3" dangerouslySetInnerHTML={{ __html: breach.description }} />
+            <div className="text-sm opacity-80 line-clamp-3">
+              {sanitizeHtml(breach.description)}
+            </div>
 
             <div className="mt-auto space-y-3 pt-4 border-t border-current/20">
               <div className="flex items-center gap-2 text-xs opacity-90">
