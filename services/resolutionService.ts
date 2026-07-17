@@ -1,6 +1,6 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import * as cheerio from 'cheerio';
-import { sanitizeUrl } from '../utils/security.js';
+import { sanitizeUrl, validateSafeUrl } from '../utils/security.js';
 
 const getAiClient = () => {
   const apiKey = process.env.API_KEY || process.env.GEMINI_API_KEY;
@@ -69,6 +69,10 @@ export const getPlatformResolution = async (platformUrl: string): Promise<Resolu
   try {
     // 1. Fetch the page (simplified scraper)
     // We assume the user passes a URL like privacy policy or terms
+    if (!validateSafeUrl(platformUrl)) {
+      throw new Error(`Invalid or unsafe URL: ${platformUrl}`);
+    }
+
     const response = await fetch(platformUrl);
     if (!response.ok) {
        throw new Error(`Failed to fetch page: ${response.statusText}`);
