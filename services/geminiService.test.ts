@@ -10,12 +10,12 @@ test('analyzeDigitalFootprint returns parsed JSON on success', async () => {
     dorks: [],
     recommendedBrokers: []
   };
-  global.fetch = (async (url) => {
+  global.fetch = (async (url: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     if (url === '/api/analyze-footprint') {
-      return { ok: true, json: async () => mockScanResult };
+      return { ok: true, json: async () => mockScanResult } as Response;
     }
-    return { ok: false };
-  });
+    return { ok: false } as Response;
+  }) as unknown as typeof fetch;
 
   const result = await analyzeDigitalFootprint('Jane', 'CA', 'jane@test.com');
   assert.strictEqual(result.riskScore, 42);
@@ -25,12 +25,12 @@ test('analyzeDigitalFootprint returns parsed JSON on success', async () => {
 
 test('analyzeDigitalFootprint returns default mock data on error', async () => {
   const originalFetch = global.fetch;
-  global.fetch = (async (url) => {
+  global.fetch = (async (url: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     if (url === '/api/analyze-footprint') {
-      return { ok: false };
+      return { ok: false } as Response;
     }
-    return { ok: false };
-  });
+    return { ok: false } as Response;
+  }) as unknown as typeof fetch;
 
   const originalConsoleError = console.error;
   console.error = () => {};

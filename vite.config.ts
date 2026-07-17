@@ -29,7 +29,7 @@ export default defineConfig(() => {
               req.on('end', () => {
                 try {
                   const { account } = JSON.parse(body);
-                  const apiKey = env.HIBP_API_KEY;
+                  const apiKey = process.env.HIBP_API_KEY;
 
                   if (!apiKey) {
                     // Return mock data if no API key is provided
